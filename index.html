@@ -12,6 +12,10 @@
             padding: 0;
         }
         
+        html {
+            background-color: #000; /* For smooth final fade out */
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #0d0e15;
@@ -22,6 +26,11 @@
             -webkit-tap-highlight-color: transparent;
             user-select: none;
             touch-action: none;
+            transition: opacity 4s ease-in-out; /* Final fade out transition */
+        }
+        
+        body.fade-to-black {
+            opacity: 0 !important;
         }
 
         /* --- Screens Layout --- */
@@ -556,7 +565,8 @@
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: #000000; z-index: 500;
             display: flex; justify-content: center; align-items: center; text-align: center;
-            opacity: 0; pointer-events: none; transition: opacity 2s ease-in-out;
+            opacity: 0; pointer-events: none; 
+            transition: opacity 3s ease-in-out; 
         }
         #screen-black.show {
             opacity: 1; pointer-events: auto;
@@ -589,41 +599,40 @@
         .txt-red { color: #ff4d6d; text-shadow: 0 0 12px #ff4d6d, 0 0 25px #ff4d6d, 0 0 40px #ff4d6d; }
         .txt-white { color: #ffffff; text-shadow: 0 0 12px #ffffff, 0 0 25px #ffffff, 0 0 40px #ffffff; }
 
+        /* Full Screen Video Styles - Normal Size ပြင်ထားသည် */
         #screen-video {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: #000000; z-index: 600;
             display: flex; justify-content: center; align-items: center;
             opacity: 0; pointer-events: none;
-            transform: scale(0.8);
-            transition: opacity 1.5s ease, transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: opacity 1.5s ease;
         }
         #screen-video.show {
-            opacity: 1; transform: scale(1); pointer-events: auto;
+            opacity: 1; pointer-events: auto;
         }
         #screen-video video {
-            width: 100%; max-width: 500px; max-height: 100vh; object-fit: contain;
+            width: 90vw;
+            max-width: 800px;
+            height: auto;
+            max-height: 80vh;
+            object-fit: contain; /* Normal Size ပုံစံ */
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 25px rgba(255, 65, 108, 0.4);
             transform: translateZ(0);
-            will-change: transform;
         }
 
-        /* --- ASCII VIDEO CONTAINER STYLES (SMOOTH FADE-IN FIX) --- */
+        /* --- ASCII VIDEO CONTAINER STYLES --- */
         #ascii-video-container {
             position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
             transition: opacity 2s ease-in-out, visibility 2s ease-in-out;
-            width: 90vw;
-            max-width: 450px;
             display: flex;
             justify-content: center;
             align-items: center;
-            border-radius: 12px;
-            box-shadow: 0 0 25px rgba(255, 65, 108, 0.6), 0 0 50px rgba(255, 255, 255, 0.2);
-            overflow: hidden;
-            border: 1px solid rgba(255, 65, 108, 0.5);
             z-index: 100;
             background: #000;
         }
@@ -632,12 +641,10 @@
             visibility: visible;
             pointer-events: auto;
         }
-        #ascii-video {
-            width: 100%;
-            height: auto;
-            max-height: 80vh;
-            object-fit: contain;
-            border-radius: 12px;
+        #ascii-canvas {
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
             display: block;
         }
 
@@ -645,7 +652,7 @@
 </head>
 <body>
 
-    <audio id="bg-music" src="https://files.catbox.moe/q736s5.mp3" loop preload="auto"></audio>
+    <audio id="bg-music" src="https://files.catbox.moe/q736s5.mp3" preload="auto"></audio>
 
     <div id="screen-loading" class="screen active">
         <div class="loading-container">
@@ -668,7 +675,7 @@
     <div id="screen-clock" class="screen">
         <div class="welcome-box" style="width: 85%; max-width: 320px; background: rgba(0,0,0,0.2);">
             <h2 style="color: #facc15; font-size: 20px; margin-bottom: 8px; text-shadow: 0 0 10px rgba(250, 204, 21, 0.3);">Counting Down... ⏳</h2>
-            <div id="clock-date" class="clock-date">Aug 18</div>
+            <div id="clock-date" class="clock-date">Dec 8</div>
             <p style="color: #cbd5e1; font-size: 13px; margin-top: 5px;">မွေးနေ့ည ၁၂ နာရီထိုးဖို့ စက္ကန့်ပိုင်းပဲ လိုပါတော့တယ်...</p>
             <div style="display: flex; justify-content: center; width: 100%;">
                 <div class="clock-container">
@@ -728,12 +735,12 @@
 
         <div class="memory-text-container">
             <div class="memory-text">
-                Happy Birthday ပါ ချစ်လေး! 🎂<br>
+                Happy Birthday ပါ ရတနာ! 🎂<br>
                 ဒီနှစ်ကစပြီး အမြဲတမ်း ပျော်ရွှင်ပါစေ...<br>
                 စိတ်ချမ်းသာ ကိုယ်ကျန်းမာနဲ့ <br>
                 လိုချင်တဲ့ ဆန္ဒတွေ အကုန်ပြည့်ဝပါစေ။ <br>
-                အမြဲတမ်း အနားမှာ ရှိနေပေးမယ်နော် ❤️<br>
-                Love You Always! ✨
+                မိဘတွေ အားကိုးရတဲ့ သမီးကောင်းလေးလဲဖြစ်ပါစေ။ ❤️<br>
+                
             </div>
         </div>
         
@@ -746,8 +753,8 @@
                     <div class="book-base"></div>
                     <div class="book-content">
                         <div class="content-border">
-                            <h4>For My Love ❤️</h4>
-                            <p>ဒီစာအုပ်လေးကတော့ အချစ်အတွက် သီးသန့်ပေးတဲ့ လက်ဆောင်လေးပါ။ အရာရာတိုင်းအတွက် ကျေးဇူးပါနော်.. Happy Birthday! 🎉✨</p>
+                            <h4>For Yadana ❤️</h4>
+                            <p>ငါလုပ်ထားပေးတဲ့ဟာလေးကိုမင်းသဘောကျမယ်ထင်ပါတယ် သဘောမကျလဲမသိဘူးကွာ မင်းCrushကြီးလဲပြန်ကြိုက်ပါစေလို့ဆုတောင်းပေးပါတယ်ဟေ🙏 Blkထားတဲ့အတွက်တော့မကြေနပ်ပါ Happy Birthday! 🎉✨</p>
                         </div>
                     </div>
                     <div class="book-cover">
@@ -782,20 +789,20 @@
         <div id="lyric-5" class="lyric-line">
             <div><span class="txt-red">ကိုယ့်</span><span class="txt-white">ရဲ့ဘေးမှာ မတ်တပ်ရပ်နေခဲ့တယ်...</span></div>
         </div>
-        <!-- Vd အပြီး 1:35 တွင် ပေါ်မည့် Lyric အသစ် -->
         <div id="lyric-6" class="lyric-line">
             <div><span class="txt-white">မနက်ဖြန်တွေကို ကြောက်ရွံ့ခြင်းမှ </span><span class="txt-red">အချစ်</span><span class="txt-white">ဖြင့်ဝေးစေခြင်းအတွက်...</span></div>
         </div>
 
-        <!-- 1:43 တွင် Fade-In ဖြင့် ပေါ်မည့် ASCII Video -->
+        <!-- HTML5 Canvas Based Smooth ASCII Video Engine -->
         <div id="ascii-video-container">
-            <video id="ascii-video" src="VID_20260805_232807.mp4" playsinline webkit-playsinline preload="auto" muted></video> playsinline webkit-playsinline preload="auto" loop muted autoplay></video>
+            <video id="ascii-video" src="VID_20260805_232807.mp4" playsinline webkit-playsinline preload="auto" loop muted style="display:none;"></video>
+            <canvas id="ascii-canvas"></canvas>
         </div>
     </div>
 
-    <!-- Video Container (muted ထည့်သွင်းထားပါသည်) -->
+    <!-- Video Container -->
     <div id="screen-video">
-        <video id="surprise-video" src="ezgif-3e75b639968e561c.mp4" playsinline muted loop autoplay></video>
+        <video id="surprise-video" src="ezgif-3e75b639968e561c.mp4" playsinline muted loop></video>
     </div>
 
     <script>
@@ -821,37 +828,120 @@
         let isDragging = false;
         let isBlownOut = false;
 
-        window.addEventListener('load', () => {
+        /* --- ADVANCED SMOOTH ASCII VIDEO ENGINE (CANVAS BASED) --- */
+        const displayCanvas = document.getElementById('ascii-canvas');
+        const displayCtx = displayCanvas.getContext('2d');
+        const processCanvas = document.createElement('canvas');
+        const processCtx = processCanvas.getContext('2d');
+        const asciiChars = " .:-=+*#%@";
+
+        function renderASCII() {
+            if (!asciiVideo || asciiVideo.paused || asciiVideo.ended) {
+                if (asciiContainer.classList.contains('show')) {
+                    requestAnimationFrame(renderASCII);
+                }
+                return;
+            }
+
+            const charWidth = 8; 
+            const charHeight = 12; 
+            
+            displayCanvas.width = window.innerWidth;
+            displayCanvas.height = window.innerHeight;
+
+            const vW = asciiVideo.videoWidth;
+            const vH = asciiVideo.videoHeight;
+            
+            if(!vW || !vH) {
+                requestAnimationFrame(renderASCII);
+                return;
+            }
+
+            const cols = Math.floor(displayCanvas.width / charWidth);
+            const rows = Math.floor(displayCanvas.height / charHeight);
+
+            processCanvas.width = cols;
+            processCanvas.height = rows;
+            processCtx.drawImage(asciiVideo, 0, 0, cols, rows);
+            const imgData = processCtx.getImageData(0, 0, cols, rows).data;
+
+            displayCtx.fillStyle = "#000";
+            displayCtx.fillRect(0, 0, displayCanvas.width, displayCanvas.height);
+            displayCtx.font = "bold 11px monospace";
+            displayCtx.textBaseline = "top";
+
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const offset = (y * cols + x) * 4;
+                    const r = imgData[offset];
+                    const g = imgData[offset + 1];
+                    const b = imgData[offset + 2];
+
+                    const brightness = (r + g + b) / 3;
+                    const charIndex = Math.floor((brightness / 255) * (asciiChars.length - 1));
+                    const char = asciiChars[charIndex];
+
+                    if (char !== ' ') {
+                        displayCtx.fillStyle = `rgb(${r},${g},${b})`;
+                        displayCtx.fillText(char, x * charWidth, y * charHeight);
+                    }
+                }
+            }
+
+            requestAnimationFrame(renderASCII);
+        }
+
+        if (asciiVideo) {
+            asciiVideo.addEventListener('play', () => {
+                requestAnimationFrame(renderASCII);
+            });
+        }
+
+        /* --- RELIABLE LOADING SCREEN TRANSITION --- */
+        let loadingDone = false;
+
+        function enterWelcomeScreen() {
+            if (loadingDone) return;
+            loadingDone = true;
+
+            const loadingScreen = document.getElementById('screen-loading');
+            const screen1 = document.getElementById('screen-1');
+
+            if (!loadingScreen || !screen1) return;
+
+            loadingScreen.style.animation = 'fadeOut 0.6s ease forwards';
             setTimeout(() => {
-                const loadingScreen = document.getElementById('screen-loading');
-                const screen1 = document.getElementById('screen-1');
-                
-                loadingScreen.style.animation = 'fadeOut 0.6s ease forwards';
-                setTimeout(() => {
-                    loadingScreen.classList.remove('active');
-                    loadingScreen.style.display = 'none';
-                    screen1.classList.add('active');
-                }, 600);
-                
-            }, 3500); 
+                loadingScreen.classList.remove('active');
+                loadingScreen.style.display = 'none';
+                screen1.style.display = '';
+                screen1.classList.add('active');
+            }, 600);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(enterWelcomeScreen, 3500);
         });
 
+        if (document.readyState === 'interactive' || document.readyState === 'complete') {
+            setTimeout(enterWelcomeScreen, 3500);
+        }
+
         const photoList = [
-            "https://i.ibb.co/bMggFn8p/IMG-20260715-174019.jpg",
-            "https://i.ibb.co/CszBxGDv/IMG-20260715-173948.jpg",
-            "https://i.ibb.co/Mk37h74T/IMG-20260715-173919.jpg",
-            "https://i.ibb.co/HfFqBh98/IMG-20260715-173837.jpg",
-            "https://i.ibb.co/0R7qjhxJ/IMG-20260715-173736.jpg",
-            "https://i.ibb.co/1JpQY3J9/IMG-20260715-173720.jpg",
-            "https://i.ibb.co/DfHsv8tJ/IMG-20260715-173751.jpg",
-            "https://i.ibb.co/JfFbGM2/IMG-20260714-232103.jpg",
-            "https://i.ibb.co/1JR8h1KC/IMG-20260714-213418-654.jpg",
-            "https://i.ibb.co/sds3zDG2/IMG-20260714-213416-403.jpg"
+            "https://files.catbox.moe/qnc9z3.jpg",
+            "https://files.catbox.moe/3nzlin.jpg",
+            "https://files.catbox.moe/mkgeuo.jpg",
+            "https://files.catbox.moe/fr9qau.jpg",
+            "https://files.catbox.moe/b0ic90.jpg",
+            "https://files.catbox.moe/r8p6tf.jpg",
+            "https://files.catbox.moe/tdsafw.jpg",
+            "https://files.catbox.moe/q6ypna.jpg",
+            "https://files.catbox.moe/t378g4.jpg",
+            "https://files.catbox.moe/2t9qd2.jpg"
         ];
         
         const splashPhotosList = [
-            "https://i.ibb.co/4Z5CWB3z/IMG-20260719-003531-501.jpg",
-            "https://i.ibb.co/Qv4mkTM1/IMG-20260719-003531-328.jpg"
+            "https://files.catbox.moe/2t9qd2.jpg",
+            "https://files.catbox.moe/1rsoxh.jpg"
         ];
 
         const splashTextsList = [
@@ -859,28 +949,29 @@
             "လာမကြည့်နဲ့ထိုးမာနော်"
         ];
 
-        photoList.forEach(src => { const img = new Image(); img.src = src; });
-        splashPhotosList.forEach(src => { const img = new Image(); img.src = src; });
+        setTimeout(() => {
+            photoList.forEach(src => { const img = new Image(); img.src = src; });
+            splashPhotosList.forEach(src => { const img = new Image(); img.src = src; });
+        }, 500);
 
         document.getElementById('start-btn').addEventListener('click', () => {
             if (hasStarted) return; 
             hasStarted = true;
 
-            // --- Mobile Browser Autoplay Unlock Fix ---
+            audio.play().then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+            }).catch(e => console.log("Audio prep:", e));
+
             if (surpriseVideo) {
                 surpriseVideo.muted = true;
                 surpriseVideo.play().then(() => { surpriseVideo.pause(); }).catch(e => console.log(e));
             }
             if (asciiVideo) {
+                asciiVideo.muted = true;
                 asciiVideo.play().then(() => { asciiVideo.pause(); }).catch(e => console.log(e));
             }
 
-            // Audio & Video Preload Fix
-            if (asciiVideo) asciiVideo.load();
-            if (surpriseVideo) surpriseVideo.load();
-
-            audio.muted = true;
-            audio.play().then(() => { audio.pause(); audio.muted = false; audio.currentTime = 0; }).catch(e => console.log(e));
             document.getElementById('screen-1').classList.remove('active');
             screenClock.classList.add('active');
             startClockCountdown();
@@ -906,10 +997,10 @@
 
                 if (progress < 1) {
                     clockStatus.innerText = `11:59:${formattedSecs} PM`;
-                    clockDate.innerText = "Aug 18"; 
+                    clockDate.innerText = "Dec 8"; 
                     requestAnimationFrame(updateClock);
                 } else {
-                    clockDate.innerText = "Aug 19"; 
+                    clockDate.innerText = "Dec 9"; 
                     clockStatus.innerHTML = `<span style="color: #facc15; font-size: 20px; text-shadow: 0 0 10px #facc15; animation: pulseBtn 1s infinite;">12:00 AM 🎉 HAPPY BIRTHDAY!</span>`;
                     screenClock.classList.add('clock-flash-active');
                     setTimeout(() => {
@@ -952,7 +1043,9 @@
 
         function triggerBirthdayState() {
             isLit = true; isDragging = false;
-            audio.play().catch(e => console.log(e));
+            
+            audio.play().catch(e => console.log("Final Play error: ", e));
+
             mainFlame.classList.add('lit');
             screen2.classList.add('lit-bg');
             document.getElementById('ui-title').innerText = "Make a Wish! 🎂";
@@ -1143,6 +1236,7 @@
         let videoTriggered = false;
         let l6Triggered = false;
         let asciiTriggered = false;
+        let endFadeTriggered = false;
 
         function showFinalLyric() {
             if (l6Triggered) return;
@@ -1163,7 +1257,6 @@
         audio.addEventListener('timeupdate', () => {
             const t = audio.currentTime;
 
-            // 1:00 (60s) Black Screen Fade In
             if (t >= 60 && !bsTriggered) {
                 bsTriggered = true;
                 document.getElementById('screen-black').classList.add('show');
@@ -1173,41 +1266,35 @@
                 if (fallZone) fallZone.innerHTML = ''; 
             }
 
-            // 1:02 (62s) Lyric 1
             if (t >= 62 && !l1Triggered) {
                 l1Triggered = true;
                 document.getElementById('lyric-1').classList.add('active');
             }
 
-            // 1:05 (65s) Lyric 2
             if (t >= 65 && !l2Triggered) {
                 l2Triggered = true;
                 document.getElementById('lyric-1').classList.remove('active');
                 document.getElementById('lyric-2').classList.add('active');
             }
 
-            // 1:08 (68s) Lyric 3
             if (t >= 68 && !l3Triggered) {
                 l3Triggered = true;
                 document.getElementById('lyric-2').classList.remove('active');
                 document.getElementById('lyric-3').classList.add('active');
             }
 
-            // 1:10 (70s) Lyric 4
             if (t >= 70 && !l4Triggered) {
                 l4Triggered = true;
                 document.getElementById('lyric-3').classList.remove('active');
                 document.getElementById('lyric-4').classList.add('active');
             }
 
-            // 1:12 (72s) Lyric 5
             if (t >= 72 && !l5Triggered) {
                 l5Triggered = true;
                 document.getElementById('lyric-4').classList.remove('active');
                 document.getElementById('lyric-5').classList.add('active');
             }
 
-            // 1:14.5 (74.5s) Video Transition
             if (t >= 74.5 && !videoTriggered) {
                 videoTriggered = true;
                 
@@ -1221,6 +1308,8 @@
                 const videoScreen = document.getElementById('screen-video');
                 
                 videoScreen.classList.add('show');
+
+                surpriseVideo.currentTime = 0; 
                 surpriseVideo.play().catch(e => {
                     console.log("Video Play Error:", e);
                     surpriseVideo.muted = true;
@@ -1228,12 +1317,10 @@
                 });
             }
 
-            // 1:35 (95s) Video ပြီးသည့်တိုင်မင် ရောက်ပါက Black Screen ဖြင့် Lyric 6 အား ပြသခြင်း
             if (t >= 95 && !l6Triggered) {
                 showFinalLyric();
             }
 
-            // 1:43 (103s) ASCII Video Smooth Fade-In Transition
             if (t >= 103 && !asciiTriggered) {
                 asciiTriggered = true;
                 
@@ -1252,6 +1339,11 @@
                         });
                     }
                 }
+            }
+
+            if (audio.duration && t >= (audio.duration - 4) && !endFadeTriggered) {
+                endFadeTriggered = true;
+                document.body.classList.add('fade-to-black');
             }
         });
     </script>
